@@ -1,20 +1,27 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { getBookings, getRooms, type Booking, type Room } from "@rezerwo/api-client";
-import { formatBookingRange } from "@rezerwo/date-utils";
+import { getBookings, getRooms, officeTimeZones, type Booking, type Room } from "@rezerwo/api-client";
+import { formatBookingRange, formatBookingTerm } from "@rezerwo/date-utils";
 import { AppHeader, Badge, Card, Stat, Table } from "@rezerwo/ui";
+import { nextBooking } from "./next-booking";
 
 const offices = ["Warszawa", "Lizbona"];
 
 function officeTone(office: string) { return office === "Lizbona" ? "lis" : "waw"; }
 function formatMoney(minor: number) { return `${(minor / 100).toLocaleString("pl-PL")} zł`; }
 
+function NextBookingCell({ room, bookings, now }: { room: Room; bookings: Booking[]; now: number }) {
+  const booking = nextBooking(bookings, room.id, now);
+  return booking ? <span className="cell-term">{formatBookingTerm(booking.startsAt, booking.endsAt, officeTimeZones[room.office])}</span> : <span className="muted">brak</span>;
+}
+
 export default function AdminPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [office, setOffice] = useState(offices[0]);
   const [error, setError] = useState("");
+  const [openedAt] = useState(() => Date.now());
 
   useEffect(() => {
     void Promise.all([getRooms(), getBookings()])
@@ -43,12 +50,13 @@ export default function AdminPage() {
       </div>
       <div className="grid">
         <Card title="Sale biura" subtitle={`${officeRooms.length} sal`}>
-          <Table columns={["Sala", "Pojemność", "Stawka", "Wyposażenie"]} empty={officeRooms.length === 0 ? <p className="empty">Brak sal w tym biurze.</p> : undefined}>
+          <Table columns={["Sala", "Pojemność", "Stawka", "Wyposażenie", "Najbliższa rezerwacja"]} empty={officeRooms.length === 0 ? <p className="empty">Brak sal w tym biurze.</p> : undefined}>
             {officeRooms.map((room) => <tr key={room.id}>
               <td><span className="cell-room"><span className={`dot dot-${officeTone(room.office)}`} aria-hidden="true" />{room.name}</span></td>
               <td>{room.capacity} os.</td>
               <td>{formatMoney(room.hourlyRateMinor)}/h</td>
               <td>{room.equipment?.length ? <span className="chips">{room.equipment.map((item) => <Badge key={item}>{item}</Badge>)}</span> : <span className="muted">brak</span>}</td>
+              <td><NextBookingCell room={room} bookings={bookings} now={openedAt} /></td>
             </tr>)}
           </Table>
         </Card>

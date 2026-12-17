@@ -8,6 +8,7 @@
 .dot-waw { background: var(--waw); }
 .dot-lis { background: var(--lis); }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.cell-term { white-space: nowrap; }
 .cell-title { display: block; font-weight: 600; }
 .cell-sub { display: block; font-size: .82rem; margin-top: 2px; }
 @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
