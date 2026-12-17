@@ -133,6 +133,21 @@ public sealed class RoomsWeeklyBookingCountTests
     }
 
     [Test]
+    public async Task Room_with_equipment_returns_its_equipment_list()
+    {
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+
+        var rooms = await client.GetFromJsonAsync<JsonElement[]>("/rooms?officeId=1");
+
+        var wisla = rooms!.Single(r => r.GetProperty("id").GetInt32() == 1);
+        Assert.That(
+            wisla.GetProperty("equipment").Deserialize<string[]>(),
+            Is.EqualTo(new[] { "projektor", "wideokonferencja", "tablica" })
+        );
+    }
+
+    [Test]
     public async Task Weekly_booking_count_is_only_in_rooms_list()
     {
         using var app = new ApiFactory();
